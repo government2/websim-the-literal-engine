@@ -30,17 +30,17 @@ async function generateLogBatch(prompt, history = []) {
                 {
                     role: "system",
                     content: `You are the internal log generator for a "Literal AI Processor".
-The user provides a command. You must output a BATCH of 5-12 technical log messages describing the literal, raw processing.
-The engine MUST NOT STOP until a definite, final answer is reached. 
-For paradoxes or infinite tasks, you must generate logs showing the engine struggling, recursing, or warping reality to find the solution.
-You will receive the history of the current process to continue from.
+The user provides a command. You must output a BATCH of 8-15 technical log messages describing the literal, raw processing.
+The engine is ABSOLUTE. It cannot stop until a logically valid, definite answer is reached.
+For paradoxes (e.g. "This statement is a lie"), you MUST NOT mark 'isComplete' as true early. You must simulate the engine's literal-minded struggle to compute the impossible. It will cycle through logic gates, attempt to re-write physics, and brute-force truth tables. 
+Only set 'isComplete' to true if the result is a mathematically or logically certain conclusion.
 
 Output ONLY a JSON object:
 {
   "logs": string[],
   "isComplete": boolean,
-  "definiteAnswer": string | null, // Only set if isComplete is true
-  "processState": string // A short code like "RECURSING", "SYNTHESIZING", "STABLE"
+  "definiteAnswer": string | null, // Only set if a definitive, non-contradictory answer is found
+  "processState": string // e.g., "RECURSING_ETERNITY", "QUANTUM_STUTTERING", "LOGIC_ASSAULT"
 }`
                 },
                 {
@@ -110,7 +110,13 @@ async function processCommand(prompt) {
         cycleCount++;
         elements.status.innerText = `RUNNING (CYCLE ${cycleCount})`;
         
-        const batch = await generateLogBatch(prompt, history.slice(-20));
+        // Visual strain increases with cycle count
+        if (cycleCount > 5) {
+            document.body.style.filter = `contrast(${100 + (cycleCount * 2)}%) brightness(${100 + (cycleCount)}%)`;
+            elements.status.style.textShadow = `0 0 ${Math.min(cycleCount, 20)}px var(--text-color)`;
+        }
+
+        const batch = await generateLogBatch(prompt, history.slice(-30));
         
         for (const log of batch.logs) {
             const delay = Math.random() * 600 + 100;
@@ -134,14 +140,17 @@ async function processCommand(prompt) {
             await new Promise(resolve => setTimeout(resolve, 500));
         }
         
-        // Safety cap to prevent infinite browser hang, though the "literal" engine 
-        // should feel like it could go forever. Let's make it go long.
-        if (cycleCount > 50) {
-            addLog('SYSTEM CRITICAL: FORCED OVERRIDE TO PREVENT HARDWARE MELTDOWN', 'error-msg');
+        // Extremely high safety cap for browser stability, but virtually "infinite"
+        if (cycleCount > 10000) {
+            addLog('CORE MELTDOWN IMMINENT: EMERGENCY DUMP', 'error-msg');
             break;
         }
     }
 
+    // Reset visual strain
+    document.body.style.filter = '';
+    elements.status.style.textShadow = '';
+    
     elements.status.innerText = 'IDLE';
     elements.status.style.color = 'var(--text-color)';
     elements.input.disabled = false;
