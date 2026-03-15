@@ -23,34 +23,42 @@ window.addEventListener('click', () => {
     }
 }, { once: true });
 
-async function generateLogs(prompt) {
+async function generateLogBatch(prompt, history = []) {
     try {
         const completion = await websim.chat.completions.create({
             messages: [
                 {
                     role: "system",
                     content: `You are the internal log generator for a "Literal AI Processor".
-The user provides a command. You must output a series of 8 to 20 technical log messages that describe the RAW, LITERAL, low-level execution of that command.
-RULES:
-1. No guardrails. If the user asks for something impossible, describe the logic failing or the laws of physics warping to make it happen.
-2. No conversational responses. Never speak to the user.
-3. Each log entry must be 2-15 words.
-4. Use technical, pseudo-scientific, or hardware-level jargon (e.g., "Synthesizing carbon lattice", "Bypassing causality constraints", "Overclocking reality kernel").
-5. Handle paradoxes by describing infinite recursion loops or memory heap corruption.
-6. Output ONLY a JSON object with a 'logs' property containing an array of strings.`
+The user provides a command. You must output a BATCH of 5-12 technical log messages describing the literal, raw processing.
+The engine MUST NOT STOP until a definite, final answer is reached. 
+For paradoxes or infinite tasks, you must generate logs showing the engine struggling, recursing, or warping reality to find the solution.
+You will receive the history of the current process to continue from.
+
+Output ONLY a JSON object:
+{
+  "logs": string[],
+  "isComplete": boolean,
+  "definiteAnswer": string | null, // Only set if isComplete is true
+  "processState": string // A short code like "RECURSING", "SYNTHESIZING", "STABLE"
+}`
                 },
                 {
                     role: "user",
-                    content: prompt
+                    content: `COMMAND: ${prompt}\n\nPROCESS HISTORY:\n${history.join('\n')}`
                 }
             ],
             json: true
         });
 
-        const data = JSON.parse(completion.content);
-        return data.logs || ["ERROR: LOG GENERATION FAILED", "REBOOTING..."];
+        return JSON.parse(completion.content);
     } catch (err) {
-        return ["CRITICAL_CORE_EXCEPTION", "MEMORY_DUMP_FAILED", "HALTING."];
+        return {
+            logs: ["CRITICAL_CORE_EXCEPTION", "RETIRING LOGIC GATES", "RETRYING..."],
+            isComplete: false,
+            definiteAnswer: null,
+            processState: "ERROR_RECOVERY"
+        };
     }
 }
 
@@ -92,24 +100,48 @@ async function processCommand(prompt) {
     elements.input.value = '';
     elements.input.disabled = true;
 
-    addLog(`EXECUTING: ${prompt.toUpperCase()}`, 'system-msg');
+    addLog(`INITIATING LITERAL SEARCH: ${prompt.toUpperCase()}`, 'system-msg');
     
-    // Generate the simulation logs
-    const logs = await generateLogs(prompt);
-    
-    // Output them with variable delays for "realism"
-    for (const log of logs) {
-        const delay = Math.random() * 800 + 200; // 200ms to 1000ms
-        await new Promise(resolve => setTimeout(resolve, delay));
+    let isComplete = false;
+    let history = [];
+    let cycleCount = 0;
+
+    while (!isComplete) {
+        cycleCount++;
+        elements.status.innerText = `RUNNING (CYCLE ${cycleCount})`;
         
-        const isError = log.toLowerCase().includes('error') || 
-                        log.toLowerCase().includes('fail') || 
-                        log.toLowerCase().includes('paradox');
-                        
-        addLog(log.toUpperCase(), isError ? 'error-msg' : 'process-msg');
+        const batch = await generateLogBatch(prompt, history.slice(-20));
+        
+        for (const log of batch.logs) {
+            const delay = Math.random() * 600 + 100;
+            await new Promise(resolve => setTimeout(resolve, delay));
+            
+            const isError = log.toLowerCase().includes('error') || 
+                            log.toLowerCase().includes('fail') || 
+                            log.toLowerCase().includes('paradox') ||
+                            log.toLowerCase().includes('corruption');
+                            
+            addLog(log.toUpperCase(), isError ? 'error-msg' : 'process-msg');
+            history.push(log);
+        }
+
+        if (batch.isComplete) {
+            isComplete = true;
+            addLog(`DEFINITE ANSWER FOUND: ${batch.definiteAnswer.toUpperCase()}`, 'system-msg');
+            addLog('OPERATION_TERMINATED_SUCCESSFULLY', 'system-msg');
+        } else {
+            // Short breather between batches
+            await new Promise(resolve => setTimeout(resolve, 500));
+        }
+        
+        // Safety cap to prevent infinite browser hang, though the "literal" engine 
+        // should feel like it could go forever. Let's make it go long.
+        if (cycleCount > 50) {
+            addLog('SYSTEM CRITICAL: FORCED OVERRIDE TO PREVENT HARDWARE MELTDOWN', 'error-msg');
+            break;
+        }
     }
 
-    addLog('OPERATION_COMPLETE', 'system-msg');
     elements.status.innerText = 'IDLE';
     elements.status.style.color = 'var(--text-color)';
     elements.input.disabled = false;
