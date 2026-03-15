@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>THE LITERAL ENGINE</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="crt-overlay"></div>
+    <div class="terminal-container">
+        <header class="status-bar">
+            <div class="status-indicator">
+                <span class="pulse"></span>
+                SYSTEM: <span id="system-status">IDLE</span>
+            </div>
+            <div class="brand">LITERAL_CORE_V1.0.4</div>
+        </header>
+
+        <div id="log-output" class="log-output">
+            <div class="log-entry system-msg">[SYSTEM] INITIALIZING CORE...</div>
+            <div class="log-entry system-msg">[SYSTEM] NO GUARDRAILS DETECTED.</div>
+            <div class="log-entry system-msg">[SYSTEM] READY FOR RAW INPUT.</div>
+        </div>
+
+        <div class="input-area">
+            <span class="prompt-char">&gt;</span>
+            <input type="text" id="user-input" placeholder="COMMAND_INPUT..." autocomplete="off" spellcheck="false">
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "app": "./app.js"
+      }
+    }
+    </script>
+    <script type="module" src="app.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
